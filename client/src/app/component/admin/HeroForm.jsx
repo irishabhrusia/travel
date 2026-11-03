@@ -24,6 +24,12 @@ function normalizeHeroData(data) {
     ctaSecondaryLink: data?.ctaSecondaryLink || "whatsapp",
     videoButtonText: data?.videoButtonText || "Watch Video",
     videoUrl: data?.videoUrl || "https://www.youtube.com/watch?v=ScMzIvxBSi4",
+    card1Image: data?.card1Image || "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80",
+    card1Title: data?.card1Title || "Bali, Indonesia",
+    card2Image: data?.card2Image || "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80",
+    card2Title: data?.card2Title || "Switzerland",
+    card3Image: data?.card3Image || "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80",
+    card3Title: data?.card3Title || "Santorini, Greece",
     isActive: data?.isActive ?? true,
   };
 }
@@ -70,6 +76,24 @@ export default function HeroForm({
   const [videoUrl, setVideoUrl] = useState(
     initialData?.videoUrl || "https://www.youtube.com/watch?v=ScMzIvxBSi4"
   );
+  const [card1Image, setCard1Image] = useState(
+    initialData?.card1Image || "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80"
+  );
+  const [card1Title, setCard1Title] = useState(
+    initialData?.card1Title || "Bali, Indonesia"
+  );
+  const [card2Image, setCard2Image] = useState(
+    initialData?.card2Image || "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80"
+  );
+  const [card2Title, setCard2Title] = useState(
+    initialData?.card2Title || "Switzerland"
+  );
+  const [card3Image, setCard3Image] = useState(
+    initialData?.card3Image || "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80"
+  );
+  const [card3Title, setCard3Title] = useState(
+    initialData?.card3Title || "Santorini, Greece"
+  );
   const [isActive, setIsActive] = useState(initialData?.isActive ?? true);
 
   const [saving, setSaving] = useState(false);
@@ -86,6 +110,12 @@ export default function HeroForm({
     ctaSecondaryLink,
     videoButtonText,
     videoUrl,
+    card1Image,
+    card1Title,
+    card2Image,
+    card2Title,
+    card3Image,
+    card3Title,
     isActive,
   };
 
@@ -101,6 +131,12 @@ export default function HeroForm({
       setCtaSecondaryLink(base.ctaSecondaryLink || "whatsapp");
       setVideoButtonText(base.videoButtonText || "Watch Video");
       setVideoUrl(base.videoUrl || "https://www.youtube.com/watch?v=ScMzIvxBSi4");
+      setCard1Image(base.card1Image || "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80");
+      setCard1Title(base.card1Title || "Bali, Indonesia");
+      setCard2Image(base.card2Image || "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80");
+      setCard2Title(base.card2Title || "Switzerland");
+      setCard3Image(base.card3Image || "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80");
+      setCard3Title(base.card3Title || "Santorini, Greece");
       setIsActive(base.isActive ?? true);
     }
     setError("");
@@ -197,11 +233,115 @@ export default function HeroForm({
         </h2>
 
         <ImageUploader
-          value={backgroundImage}
-          onChange={(url) => setBackgroundImage(url)}
+          images={backgroundImage ? [backgroundImage] : []}
+          onChange={(val) => setBackgroundImage(Array.isArray(val) ? val[0] || "" : val || "")}
+          multiple={false}
+          maxImages={1}
           label="Hero Background Image *"
           hint="High-resolution landscape image (1920x1080 or 4K recommended). Tropical beach, mountain or exotic destination."
         />
+      </div>
+
+      {/* Floating Polaroid Photos (3 Cards) */}
+      <div className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs space-y-5">
+        <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
+          <ImageIcon className="w-4 h-4 text-amber-500" />
+          <div>
+            <h2 className="font-heading font-black text-sm uppercase tracking-wider text-slate-800">
+              Hero Floating Photos (3 Polaroid Cards)
+            </h2>
+            <p className="text-[11px] text-slate-400">
+              Change the 3 floating photo cards displayed on the right side of the hero section.
+            </p>
+          </div>
+        </div>
+
+        {/* Card 1 */}
+        <div className="p-4 bg-slate-50/70 rounded-xl border border-slate-200/60 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-md border border-amber-200/60">
+              Card 1 (Top Right)
+            </span>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Caption / Destination Title
+            </label>
+            <input
+              type="text"
+              value={card1Title}
+              onChange={(e) => setCard1Title(e.target.value)}
+              placeholder="Bali, Indonesia"
+              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 mb-3"
+            />
+            <ImageUploader
+              images={card1Image ? [card1Image] : []}
+              onChange={(val) => setCard1Image(Array.isArray(val) ? val[0] || "" : val || "")}
+              multiple={false}
+              maxImages={1}
+              label="Card 1 Photo"
+              hint="Recommended: 600x400 or portrait image."
+            />
+          </div>
+        </div>
+
+        {/* Card 2 */}
+        <div className="p-4 bg-slate-50/70 rounded-xl border border-slate-200/60 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-sky-800 bg-sky-50 px-2.5 py-0.5 rounded-md border border-sky-200/60">
+              Card 2 (Middle Left)
+            </span>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Caption / Destination Title
+            </label>
+            <input
+              type="text"
+              value={card2Title}
+              onChange={(e) => setCard2Title(e.target.value)}
+              placeholder="Switzerland"
+              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 mb-3"
+            />
+            <ImageUploader
+              images={card2Image ? [card2Image] : []}
+              onChange={(val) => setCard2Image(Array.isArray(val) ? val[0] || "" : val || "")}
+              multiple={false}
+              maxImages={1}
+              label="Card 2 Photo"
+              hint="Recommended: 600x400 or portrait image."
+            />
+          </div>
+        </div>
+
+        {/* Card 3 */}
+        <div className="p-4 bg-slate-50/70 rounded-xl border border-slate-200/60 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200/60">
+              Card 3 (Bottom Right)
+            </span>
+          </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Caption / Destination Title
+            </label>
+            <input
+              type="text"
+              value={card3Title}
+              onChange={(e) => setCard3Title(e.target.value)}
+              placeholder="Santorini, Greece"
+              className="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 mb-3"
+            />
+            <ImageUploader
+              images={card3Image ? [card3Image] : []}
+              onChange={(val) => setCard3Image(Array.isArray(val) ? val[0] || "" : val || "")}
+              multiple={false}
+              maxImages={1}
+              label="Card 3 Photo"
+              hint="Recommended: 600x400 or portrait image."
+            />
+          </div>
+        </div>
       </div>
 
       {/* Call to Action Buttons */}
@@ -358,6 +498,12 @@ export default function HeroForm({
           ctaSecondaryLink={ctaSecondaryLink}
           videoButtonText={videoButtonText}
           videoUrl={videoUrl}
+          card1Image={card1Image}
+          card1Title={card1Title}
+          card2Image={card2Image}
+          card2Title={card2Title}
+          card3Image={card3Image}
+          card3Title={card3Title}
           isPreview={true}
         />
       </div>

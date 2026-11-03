@@ -48,7 +48,7 @@ export default function AdminDestinationsListPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, toast]);
+  }, [activeTab]);
 
   useEffect(() => {
     fetchDestinations();

@@ -44,7 +44,7 @@ export default function AdminVideoReviewsListPage() {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     fetchReviews();

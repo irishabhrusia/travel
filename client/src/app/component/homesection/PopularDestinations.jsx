@@ -68,13 +68,13 @@ export default function PopularDestinations() {
     let isMounted = true;
     async function loadData() {
       try {
-        const res = await getDestinations({ limit: 4, featured: 'true' });
+        const res = await getDestinations({ limit: 4, famous: 'true' });
         if (isMounted && res?.success && Array.isArray(res?.data?.destinations) && res.data.destinations.length > 0) {
           const mapped = res.data.destinations.slice(0, 4).map((d) => ({
             id: d.slug || d._id,
             title: d.name,
             subtitle: d.tagline || d.stateOrCountry || "Top Destination",
-            image: d.image || d.gallery?.[0] || STATIC_DESTINATIONS[0].image,
+            image: d.image || d.coverImage || d.gallery?.[0] || STATIC_DESTINATIONS[0].image,
             rating: d.rating || 4.9,
             reviews: 1200,
             price: d.startingPrice || 19999,

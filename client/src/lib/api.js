@@ -35,7 +35,13 @@ export function setStoredToken(token) {
 async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
   const token = getStoredToken();
-  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+  const isFormData =
+    Boolean(options.body) &&
+    (
+      (typeof FormData !== 'undefined' && options.body instanceof FormData) ||
+      (typeof options.body?.append === 'function' && options.body?.toString?.() === '[object FormData]') ||
+      options.body?.constructor?.name === 'FormData'
+    );
 
   const headers = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
@@ -375,7 +381,15 @@ export async function deleteAdminPackage(id, permanent = false) {
 export async function uploadAdminImages(data, folder = 'ytc/general') {
   let body = data;
 
-  if (typeof FormData !== 'undefined' && !(data instanceof FormData)) {
+  const isAlreadyFormData =
+    Boolean(data) &&
+    (
+      (typeof FormData !== 'undefined' && data instanceof FormData) ||
+      (typeof data?.append === 'function' && data?.toString?.() === '[object FormData]') ||
+      data?.constructor?.name === 'FormData'
+    );
+
+  if (!isAlreadyFormData) {
     const formData = new FormData();
     const files = Array.isArray(data)
       ? data

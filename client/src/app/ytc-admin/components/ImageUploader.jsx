@@ -21,13 +21,17 @@ import {
 import { uploadService } from "@/lib/adminService";
 
 export default function ImageUploader({
-  images = [],
+  images,
+  value,
   onChange,
   maxImages = 5,
+  maxFiles,
   multiple = true,
   label = "Photos & Cover Image",
-  description = "Upload images (max 2MB per image) or paste direct image URLs.",
+  description,
+  hint,
   className = "",
+  folder = "ytc/uploads",
 }) {
   const fileInputRef = useRef(null);
   const [urlInput, setUrlInput] = useState("");
@@ -35,7 +39,30 @@ export default function ImageUploader({
   const [uploadError, setUploadError] = useState("");
   const [previewIdx, setPreviewIdx] = useState(null);
 
-  const imageList = Array.isArray(images) ? images : images ? [images] : [];
+  const effectiveMultiple =
+    multiple !== undefined
+      ? multiple
+      : maxImages === 1 || maxFiles === 1
+      ? false
+      : true;
+  const effectiveMax = maxFiles || maxImages || (effectiveMultiple ? 5 : 1);
+  const rawInput = images !== undefined ? images : value;
+  const imageList = Array.isArray(rawInput)
+    ? rawInput.filter(Boolean)
+    : typeof rawInput === "string" && rawInput.trim()
+    ? [rawInput.trim()]
+    : [];
+
+  const notifyChange = (updatedList) => {
+    if (!onChange) return;
+    if (effectiveMultiple) {
+      onChange(updatedList);
+    } else {
+      // For single-image mode, deliver an array so forms with (imgs) => setImage(imgs[0]) work,
+      // and forms with (val) => setVal(Array.isArray(val) ? val[0] : val) work safely.
+      onChange(updatedList.length > 0 ? [updatedList[0]] : []);
+    }
+  };
 
   // Close lightbox on Escape, navigate with Left / Right arrow keys
   useEffect(() => {
@@ -74,15 +101,15 @@ export default function ImageUploader({
     try {
       const formData = new FormData();
       files.forEach((file) => formData.append("images", file));
-      formData.append("folder", "ytc/uploads");
+      formData.append("folder", folder);
 
       const res = await uploadService.uploadImages(formData);
       if (res?.success && res?.data?.urls) {
-        if (multiple) {
-          const combined = [...imageList, ...res.data.urls].slice(0, maxImages);
-          onChange?.(combined);
+        if (effectiveMultiple) {
+          const combined = [...imageList, ...res.data.urls].slice(0, effectiveMax);
+          notifyChange(combined);
         } else {
-          onChange?.(res.data.urls[0] || "");
+          notifyChange([res.data.urls[0] || ""]);
         }
       } else {
         setUploadError(res?.message || "Image upload failed. Try pasting an image URL instead.");
@@ -99,24 +126,24 @@ export default function ImageUploader({
     const trimmed = urlInput.trim();
     if (!trimmed) return;
 
-    if (multiple) {
-      if (imageList.length >= maxImages) {
-        setUploadError(`Maximum of ${maxImages} images allowed.`);
+    if (effectiveMultiple) {
+      if (imageList.length >= effectiveMax) {
+        setUploadError(`Maximum of ${effectiveMax} images allowed.`);
         return;
       }
-      onChange?.([...imageList, trimmed]);
+      notifyChange([...imageList, trimmed]);
     } else {
-      onChange?.(trimmed);
+      notifyChange([trimmed]);
     }
     setUrlInput("");
     setUploadError("");
   };
 
   const handleRemove = (idx) => {
-    if (multiple) {
-      onChange?.(imageList.filter((_, i) => i !== idx));
+    if (effectiveMultiple) {
+      notifyChange(imageList.filter((_, i) => i !== idx));
     } else {
-      onChange?.("");
+      notifyChange([]);
     }
   };
 
@@ -124,7 +151,7 @@ export default function ImageUploader({
     if (idx === 0) return;
     const item = imageList[idx];
     const rest = imageList.filter((_, i) => i !== idx);
-    onChange?.([item, ...rest]);
+    notifyChange([item, ...rest]);
   };
 
   const handleMove = (idx, direction) => {
@@ -133,20 +160,20 @@ export default function ImageUploader({
     const updated = [...imageList];
     const [moved] = updated.splice(idx, 1);
     updated.splice(targetIdx, 0, moved);
-    onChange?.(updated);
+    notifyChange(updated);
   };
 
   return (
     <div className={`space-y-4 ${className}`}>
-      {(label || description) && (
+      {(label || description || hint) && (
         <div>
           {label && (
             <label className="block text-xs font-bold text-slate-800 mb-0.5">
               {label}
             </label>
           )}
-          {description && (
-            <p className="text-[11px] text-slate-500">{description}</p>
+          {(description || hint) && (
+            <p className="text-[11px] text-slate-500">{description || hint}</p>
           )}
         </div>
       )}

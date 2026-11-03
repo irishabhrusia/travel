@@ -25,13 +25,13 @@ const createInquirySchema = z.object({
       if (!val || typeof val !== 'string') return '';
       const trimmed = val.trim();
       if (!trimmed || trimmed === 'Flexible') return trimmed;
-      // Sanitize YYYY-MM-DD to clamp year within currentYear to currentYear + 1
+      // Sanitize YYYY-MM-DD to clamp year within currentYear to currentYear + 5
       const parts = trimmed.split('-');
       if (parts.length === 3 && parts[0].length === 4) {
         const y = parseInt(parts[0], 10);
         const currY = new Date().getFullYear();
         if (y < currY) parts[0] = String(currY);
-        else if (y > currY + 1) parts[0] = String(currY + 1);
+        else if (y > currY + 5) parts[0] = String(currY + 5);
         return parts.join('-');
       }
       return trimmed;

@@ -321,8 +321,11 @@ function CityDetailModalInner({ city, onClose }) {
 
   useEffect(() => {
     const now = new Date();
-    setMinDate(now.toISOString().split("T")[0]);
-    setMaxDate(`${now.getFullYear() + 1}-12-31`);
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    setMinDate(`${yyyy}-${mm}-${dd}`);
+    setMaxDate(`${yyyy + 5}-12-31`);
   }, []);
 
   // Handle Keyboard Navigation (ESC, Left Arrow, Right Arrow)
@@ -421,16 +424,36 @@ function CityDetailModalInner({ city, onClose }) {
       return;
     }
 
-    // Validate travel date year
-    if (travelDate) {
+    // Validate travel date
+    if (travelDate && travelDate !== "Flexible") {
+      const today = new Date();
+      const currY = today.getFullYear();
+      const todayStr = `${currY}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
       const parts = travelDate.split("-");
-      if (parts.length === 3 && parts[0].length === 4) {
-        const y = parseInt(parts[0], 10);
-        const currY = new Date().getFullYear();
-        if (isNaN(y) || y < currY || y > currY + 1) {
-          setSubmitError(`Please select a valid travel date for ${currY} or ${currY + 1}.`);
-          return;
-        }
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+
+      if (
+        parts.length !== 3 ||
+        parts[0].length !== 4 ||
+        isNaN(y) ||
+        isNaN(m) ||
+        isNaN(d) ||
+        y < currY ||
+        y > currY + 5 ||
+        m < 1 ||
+        m > 12 ||
+        d < 1 ||
+        d > 31
+      ) {
+        setSubmitError(`Please select a valid travel date (between ${currY} and ${currY + 5}).`);
+        return;
+      }
+
+      if (travelDate < todayStr) {
+        setSubmitError("Travel date cannot be in the past. Please select today or a future date.");
+        return;
       }
     }
 
@@ -1226,18 +1249,24 @@ function CityDetailModalInner({ city, onClose }) {
                           min={minDate || undefined}
                           max={maxDate || undefined}
                           onChange={(e) => {
-                            let val = e.target.value;
-                            if (val) {
-                              const parts = val.split("-");
-                              if (parts.length === 3 && parts[0].length === 4) {
+                            setTravelDate(e.target.value);
+                            if (submitError) setSubmitError("");
+                          }}
+                          onBlur={() => {
+                            if (travelDate) {
+                              const parts = travelDate.split("-");
+                              if (parts.length === 3) {
                                 const y = parseInt(parts[0], 10);
                                 const currY = new Date().getFullYear();
-                                if (y < currY) parts[0] = String(currY);
-                                else if (y > currY + 1) parts[0] = String(currY + 1);
-                                val = parts.join("-");
+                                if (isNaN(y) || y < currY) {
+                                  parts[0] = String(currY);
+                                  setTravelDate(parts.join("-"));
+                                } else if (y > currY + 5) {
+                                  parts[0] = String(currY + 5);
+                                  setTravelDate(parts.join("-"));
+                                }
                               }
                             }
-                            setTravelDate(val);
                           }}
                           suppressHydrationWarning
                           className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-amber-500"

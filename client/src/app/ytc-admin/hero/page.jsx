@@ -36,7 +36,7 @@ export default function AdminHeroPage() {
     return () => {
       mounted = false;
     };
-  }, [toast]);
+  }, []);
 
   if (loading) {
     return (

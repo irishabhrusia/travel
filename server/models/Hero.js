@@ -48,6 +48,36 @@ const heroSchema = new mongoose.Schema(
       default: 'Watch Video',
       trim: true,
     },
+    card1Image: {
+      type: String,
+      default: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80',
+      trim: true,
+    },
+    card1Title: {
+      type: String,
+      default: 'Bali, Indonesia',
+      trim: true,
+    },
+    card2Image: {
+      type: String,
+      default: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80',
+      trim: true,
+    },
+    card2Title: {
+      type: String,
+      default: 'Switzerland',
+      trim: true,
+    },
+    card3Image: {
+      type: String,
+      default: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80',
+      trim: true,
+    },
+    card3Title: {
+      type: String,
+      default: 'Santorini, Greece',
+      trim: true,
+    },
     isActive: {
       type: Boolean,
       default: true,

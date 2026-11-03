@@ -49,7 +49,7 @@ export default function AdminToursListPage() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, toast]);
+  }, [activeTab]);
 
   useEffect(() => {
     fetchPackages();

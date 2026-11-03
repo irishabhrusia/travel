@@ -34,6 +34,12 @@ export default function Hero({
   ctaSecondaryLink: propCtaSecondaryLink,
   videoButtonText: propVideoButtonText,
   videoUrl: propVideoUrl,
+  card1Image: propCard1Image,
+  card1Title: propCard1Title,
+  card2Image: propCard2Image,
+  card2Title: propCard2Title,
+  card3Image: propCard3Image,
+  card3Title: propCard3Title,
   isPreview = false,
 } = {}) {
   const [videoOpen, setVideoOpen] = useState(false);
@@ -76,6 +82,13 @@ export default function Hero({
   const secondaryLink = propCtaSecondaryLink || activeData.ctaSecondaryLink || "whatsapp";
   const videoButtonText = propVideoButtonText || activeData.videoButtonText || "Watch Video";
   const videoUrl = propVideoUrl || activeData.videoUrl || "https://www.youtube.com/watch?v=ScMzIvxBSi4";
+
+  const card1Img = propCard1Image || activeData.card1Image || "https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80";
+  const card1Txt = propCard1Title || activeData.card1Title || "Bali, Indonesia";
+  const card2Img = propCard2Image || activeData.card2Image || "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80";
+  const card2Txt = propCard2Title || activeData.card2Title || "Switzerland";
+  const card3Img = propCard3Image || activeData.card3Image || "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80";
+  const card3Txt = propCard3Title || activeData.card3Title || "Santorini, Greece";
 
   const isWhatsApp =
     !secondaryLink ||
@@ -272,51 +285,51 @@ export default function Hero({
                 {/* Polaroid 1: Bali, Indonesia (Top Right) */}
                 <div
                   className="polaroid-card polaroid-float-1 absolute top-1 right-2 sm:right-5 w-48 sm:w-56 z-10 cursor-pointer shadow-xl"
-                  title="Bali, Indonesia"
+                  title={card1Txt}
                 >
                   <div className="w-full h-28 sm:h-34 overflow-hidden rounded">
                     <img
-                      src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=600&q=80"
-                      alt="Bali, Indonesia"
+                      src={card1Img}
+                      alt={card1Txt}
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                     />
                   </div>
                   <p className="font-script text-sm sm:text-base text-slate-700 font-bold mt-1.5 text-center">
-                    Bali, Indonesia
+                    {card1Txt}
                   </p>
                 </div>
 
                 {/* Polaroid 2: Switzerland (Middle Left - overlaps Bali) */}
                 <div
                   className="polaroid-card polaroid-float-2 absolute top-16 sm:top-20 left-2 sm:left-4 w-48 sm:w-56 z-20 cursor-pointer shadow-2xl"
-                  title="Switzerland"
+                  title={card2Txt}
                 >
                   <div className="w-full h-28 sm:h-34 overflow-hidden rounded">
                     <img
-                      src="https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=80"
-                      alt="Switzerland"
+                      src={card2Img}
+                      alt={card2Txt}
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                     />
                   </div>
                   <p className="font-script text-sm sm:text-base text-slate-700 font-bold mt-1.5 text-center">
-                    Switzerland
+                    {card2Txt}
                   </p>
                 </div>
 
                 {/* Polaroid 3: Santorini, Greece (Bottom Right - overlaps Switzerland & Bali) */}
                 <div
                   className="polaroid-card polaroid-float-3 absolute bottom-2 right-3 sm:right-6 w-48 sm:w-56 z-30 cursor-pointer shadow-2xl"
-                  title="Santorini, Greece"
+                  title={card3Txt}
                 >
                   <div className="w-full h-28 sm:h-34 overflow-hidden rounded">
                     <img
-                      src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=600&q=80"
-                      alt="Santorini, Greece"
+                      src={card3Img}
+                      alt={card3Txt}
                       className="w-full h-full object-cover hover:scale-110 transition-transform duration-500"
                     />
                   </div>
                   <p className="font-script text-sm sm:text-base text-slate-700 font-bold mt-1.5 text-center">
-                    Santorini, Greece
+                    {card3Txt}
                   </p>
                 </div>
               </div>

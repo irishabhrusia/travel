@@ -43,7 +43,7 @@ function EditHotelDealInner() {
     return () => {
       mounted = false;
     };
-  }, [id, router, toast]);
+  }, [id]);
 
   if (loading) {
     return (

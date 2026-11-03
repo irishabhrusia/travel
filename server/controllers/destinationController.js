@@ -17,7 +17,7 @@ const getPublicDestinations = async (req, res, next) => {
       query.category = category;
     }
 
-    if (famous === 'true') {
+    if (famous === 'true' || req.query.featured === 'true') {
       query.isFamous = true;
     }
 

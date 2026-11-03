@@ -71,8 +71,17 @@ export default function CabsPage() {
   const [pickupCity, setPickupCity] = useState("");
   const [dropCity, setDropCity] = useState("");
   const [pickupDate, setPickupDate] = useState("");
-  const [minDate, setMinDate] = useState("");
-  const [maxDate, setMaxDate] = useState("");
+  const [minDate] = useState(() => {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const dd = String(now.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  });
+  const [maxDate] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear() + 5}-12-31`;
+  });
   const [pickupTime, setPickupTime] = useState("");
   const [returnDate, setReturnDate] = useState("");
   const [fullName, setFullName] = useState("");
@@ -87,11 +96,7 @@ export default function CabsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
-  useEffect(() => {
-    const now = new Date();
-    setMinDate(now.toISOString().split("T")[0]);
-    setMaxDate(`${now.getFullYear() + 1}-12-31`);
-  }, []);
+
 
   useEffect(() => {
     let mounted = true;
@@ -164,16 +169,36 @@ export default function CabsPage() {
       return;
     }
 
-    // Validate pickup date year
+    // Validate pickup date
     if (pickupDate) {
+      const today = new Date();
+      const currY = today.getFullYear();
+      const todayStr = `${currY}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
       const parts = pickupDate.split("-");
-      if (parts.length === 3 && parts[0].length === 4) {
-        const y = parseInt(parts[0], 10);
-        const currY = new Date().getFullYear();
-        if (isNaN(y) || y < currY || y > currY + 1) {
-          setSubmitError(`Please select a valid pickup date for ${currY} or ${currY + 1}.`);
-          return;
-        }
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+
+      if (
+        parts.length !== 3 ||
+        parts[0].length !== 4 ||
+        isNaN(y) ||
+        isNaN(m) ||
+        isNaN(d) ||
+        y < currY ||
+        y > currY + 5 ||
+        m < 1 ||
+        m > 12 ||
+        d < 1 ||
+        d > 31
+      ) {
+        setSubmitError(`Please select a valid pickup date (between ${currY} and ${currY + 5}).`);
+        return;
+      }
+
+      if (pickupDate < todayStr) {
+        setSubmitError("Pickup date cannot be in the past. Please select today or a future date.");
+        return;
       }
     }
 
@@ -521,18 +546,24 @@ export default function CabsPage() {
                   min={minDate || undefined}
                   max={maxDate || undefined}
                   onChange={(e) => {
-                    let val = e.target.value;
-                    if (val) {
-                      const parts = val.split("-");
-                      if (parts.length === 3 && parts[0].length === 4) {
+                    setPickupDate(e.target.value);
+                    if (submitError) setSubmitError("");
+                  }}
+                  onBlur={() => {
+                    if (pickupDate) {
+                      const parts = pickupDate.split("-");
+                      if (parts.length === 3) {
                         const y = parseInt(parts[0], 10);
                         const currY = new Date().getFullYear();
-                        if (y < currY) parts[0] = String(currY);
-                        else if (y > currY + 1) parts[0] = String(currY + 1);
-                        val = parts.join("-");
+                        if (isNaN(y) || y < currY) {
+                          parts[0] = String(currY);
+                          setPickupDate(parts.join("-"));
+                        } else if (y > currY + 5) {
+                          parts[0] = String(currY + 5);
+                          setPickupDate(parts.join("-"));
+                        }
                       }
                     }
-                    setPickupDate(val);
                   }}
                   suppressHydrationWarning
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-amber-500"

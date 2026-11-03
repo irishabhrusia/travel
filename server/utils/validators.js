@@ -303,6 +303,12 @@ const heroUpdateSchema = z.object({
   ctaSecondaryLink: z.string().trim().optional(),
   videoUrl: z.string().trim().optional(),
   videoButtonText: z.string().trim().optional(),
+  card1Image: z.string().trim().optional(),
+  card1Title: z.string().trim().optional(),
+  card2Image: z.string().trim().optional(),
+  card2Title: z.string().trim().optional(),
+  card3Image: z.string().trim().optional(),
+  card3Title: z.string().trim().optional(),
   isActive: z.boolean().optional(),
 });
 
