@@ -145,7 +145,7 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setSearchOpen(!searchOpen)}
-                aria-label="Search destinations"
+                aria-label="Search destinations" 
                 suppressHydrationWarning
                 className={`w-9 h-9 xl:w-10 xl:h-10 rounded-full flex items-center justify-center transition-all hover:scale-105 cursor-pointer shrink-0 ${scrolled
                   ? "bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700"
