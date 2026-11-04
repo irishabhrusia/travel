@@ -15,6 +15,7 @@ import {
   Loader2,
   ChevronDown,
   MessageSquare,
+  Mail,
 } from "lucide-react";
 import ScrollReveal from "../common/ScrollReveal";
 import WhatsAppIcon from "../common/WhatsAppIcon";
@@ -33,11 +34,24 @@ export default function PlanYourTrip() {
   const [phone, setPhone] = useState("");
   const [countryCode, setCountryCode] = useState("+91");
   const [phoneTouched, setPhoneTouched] = useState(false);
+  const [email, setEmail] = useState("");
   const [destination, setDestination] = useState("");
   const [travelDate, setTravelDate] = useState("");
   const [dateFocused, setDateFocused] = useState(false);
   const [minDate, setMinDate] = useState("");
   const [maxDate, setMaxDate] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      setMinDate(`${yyyy}-${mm}-${dd}`);
+      setMaxDate(`${yyyy + 5}-12-31`);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
   const [travelers, setTravelers] = useState("2 Adults");
   const [budget, setBudget] = useState("");
   const [message, setMessage] = useState("");
@@ -50,12 +64,6 @@ export default function PlanYourTrip() {
 
   useEffect(() => {
     let mounted = true;
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, "0");
-    const dd = String(now.getDate()).padStart(2, "0");
-    setMinDate(`${yyyy}-${mm}-${dd}`);
-    setMaxDate(`${yyyy + 5}-12-31`);
     async function fetchDestinations() {
       try {
         const res = await getDestinations({ limit: 50 });
@@ -92,6 +100,15 @@ export default function PlanYourTrip() {
     if (!phoneVal.isValid) {
       setSubmitError(phoneVal.error || "Please enter a valid phone number.");
       return;
+    }
+
+    // Validate email if provided
+    if (email && email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email.trim())) {
+        setSubmitError("Please enter a valid email address.");
+        return;
+      }
     }
 
     // Validate travel date
@@ -133,6 +150,7 @@ export default function PlanYourTrip() {
       await submitInquiry({
         name,
         phone: phoneVal.fullPhone,
+        email: email.trim(),
         destination,
         travelDate,
         adults: travelers,
@@ -148,6 +166,7 @@ export default function PlanYourTrip() {
         travelers: travelers || "2 Adults",
         travelDate: travelDate || "Flexible",
         budget: budget || "Not specified",
+        email: email.trim(),
         message: message.trim(),
       });
 
@@ -156,6 +175,7 @@ export default function PlanYourTrip() {
       setPhone("");
       setCountryCode("+91");
       setPhoneTouched(false);
+      setEmail("");
       setDestination("");
       setTravelDate("");
       setTravelers("2 Adults");
@@ -301,28 +321,49 @@ export default function PlanYourTrip() {
                   </div>
                 </div>
 
-                {/* Row 2: Destination */}
-                <div className="min-w-0 w-full">
-                  <label className="block text-xs font-semibold text-white/80 mb-1.5 flex items-center gap-1.5 min-w-0 truncate">
-                    <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="truncate">Destination *</span>
-                  </label>
-                  <input
-                    type="text"
-                    list="plan-trip-destinations"
-                    required
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    placeholder="Where do you want to go?"
-                    suppressHydrationWarning
-                    className="w-full min-w-0 block bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/20 focus:border-amber-400 rounded-xl px-4 py-2.5 text-sm text-white placeholder-white/50 focus:outline-none transition-all"
-                    style={{ minWidth: 0 }}
-                  />
-                  <datalist id="plan-trip-destinations">
-                    {destinationOptions.map((destName, i) => (
-                      <option key={i} value={destName} />
-                    ))}
-                  </datalist>
+                {/* Row 2: Destination & Email Address */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                  <div className="min-w-0 w-full">
+                    <label className="block text-xs font-semibold text-white/80 mb-1.5 flex items-center gap-1.5 min-w-0 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">Destination *</span>
+                    </label>
+                    <input
+                      type="text"
+                      list="plan-trip-destinations"
+                      required
+                      value={destination}
+                      onChange={(e) => setDestination(e.target.value)}
+                      placeholder="Where do you want to go?"
+                      suppressHydrationWarning
+                      className="w-full min-w-0 block bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/50 focus:outline-none transition-all"
+                      style={{ minWidth: 0 }}
+                    />
+                    <datalist id="plan-trip-destinations">
+                      {destinationOptions.map((destName, i) => (
+                        <option key={i} value={destName} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  <div className="min-w-0 w-full">
+                    <label className="block text-xs font-semibold text-white/80 mb-1.5 flex items-center gap-1.5 min-w-0 truncate">
+                      <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">Email Address</span>
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (submitError) setSubmitError("");
+                      }}
+                      placeholder="e.g. ayush@example.com"
+                      suppressHydrationWarning
+                      className="w-full min-w-0 block bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/20 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/50 focus:outline-none transition-all"
+                      style={{ minWidth: 0 }}
+                    />
+                  </div>
                 </div>
 
                 {/* Row 3: Travel Date & Travelers */}
@@ -580,7 +621,7 @@ export default function PlanYourTrip() {
             <div className="pt-2 space-y-2.5">
               <a
                 href={getWhatsAppLink(
-                  `Hi YTC, I want to plan a trip to ${submittedTripDetails?.destination || "my dream destination"}.\nTravel Date: ${submittedTripDetails?.travelDate || "Flexible"}\nTravelers: ${submittedTripDetails?.travelers || "2 Adults"}\nBudget: ${submittedTripDetails?.budget || "Not specified"}${submittedTripDetails?.message ? `\nSpecial Request: ${submittedTripDetails.message}` : ""}`
+                  `Hi YTC, I want to plan a trip to ${submittedTripDetails?.destination || "my dream destination"}.\nTravel Date: ${submittedTripDetails?.travelDate || "Flexible"}\nTravelers: ${submittedTripDetails?.travelers || "2 Adults"}\nBudget: ${submittedTripDetails?.budget || "Not specified"}${submittedTripDetails?.email ? `\nEmail: ${submittedTripDetails.email}` : ""}${submittedTripDetails?.message ? `\nSpecial Request: ${submittedTripDetails.message}` : ""}`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
