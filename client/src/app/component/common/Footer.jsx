@@ -272,7 +272,17 @@ export default function Footer() {
               </li>
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{settings.address}</span>
+                <a
+                  href={
+                    settings.mapLink ||
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address || "")}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="leading-relaxed hover:text-amber-400 transition-colors"
+                >
+                  {settings.address}
+                </a>
               </li>
             </ul>
           </div>
