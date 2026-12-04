@@ -3,13 +3,14 @@
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSettings } from "@/context/SettingsContext";
+import { getWhatsAppLink as getFallbackWhatsAppLink } from "@/lib/siteConfig";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 export default function FloatingWhatsApp() {
   const pathname = usePathname();
   const [hovered, setHovered] = useState(false);
   const { getWhatsAppLink } = useSettings();
-  const whatsappUrl = getWhatsAppLink();
+  const whatsappUrl = getWhatsAppLink() || getFallbackWhatsAppLink();
 
   // Do not show floating customer WhatsApp widget on admin pages
   if (pathname?.startsWith("/ytc-admin") || pathname?.startsWith("/admin")) {

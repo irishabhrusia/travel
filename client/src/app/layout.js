@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import FloatingWhatsApp from "./component/common/FloatingWhatsApp";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -36,9 +35,6 @@ export default function RootLayout({ children }) {
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {children}
-        <Suspense fallback={null}>
-          <FloatingWhatsApp />
-        </Suspense>
       </body>
     </html>
   );

@@ -54,8 +54,20 @@ export function SettingsProvider({ children }) {
     }
 
     loadSettings();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        loadSettings();
+      }
+    };
+
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
+
     return () => {
       mounted = false;
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
   }, []);
 
@@ -65,7 +77,7 @@ export function SettingsProvider({ children }) {
       let clean = (num || "").replace(/[^0-9]/g, "");
       if (clean.length === 10) clean = `91${clean}`;
       const text = message || siteConfig.defaultWhatsAppMessage;
-      return `https://wa.me/${clean}?text=${encodeURIComponent(text)}`;
+      return `https://api.whatsapp.com/send?phone=${clean}&text=${encodeURIComponent(text)}`;
     },
     [settings.whatsappNumber]
   );

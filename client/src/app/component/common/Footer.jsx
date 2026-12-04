@@ -319,7 +319,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-white/50 gap-4">
-          <p>© 2026 YTC - YouGo Travel Company. All rights reserved.</p>
+          <p>© 2026 YTC - YouGo Travel Company. Developed with ❤️ by Goatlabs Technologies. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <Link href="/privacy-policy" className="hover:text-amber-400 transition-colors">
               Privacy Policy
